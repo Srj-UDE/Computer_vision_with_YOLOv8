@@ -1,7 +1,7 @@
 from ultralytics import YOLO
 import cv2
 import streamlit as st
-from streamlit_webrtc import webrtc_streamer, VideoTransformerBase 
+from streamlit_webrtc import webrtc_streamer, VideoTransformerBase, RTCConfiguration
 import os
 from dotenv import load_dotenv
 
@@ -59,33 +59,24 @@ def get_secret(key):
 METERED_USERNAME = get_secret("METERED_USERNAME")
 METERED_CREDENTIAL = get_secret("METERED_CREDENTIAL")
 
-FRONTEND_RTC_CONFIG = {
-    "iceServers": [
-        {
-            "urls": [
-                "turn:global.relay.metered.ca:443?transport=tcp",
-                "turns:global.relay.metered.ca:443?transport=tcp",
-            ],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL,
-        },
-    ],
-    "iceTransportPolicy": "relay",
-}
-
-SERVER_RTC_CONFIG = {
-    "iceServers": [
-        {"urls": ["stun:stun.l.google.com:19302"]},
-    ]
-}
-
+RTC_CONFIGURATION = RTCConfiguration(
+    {
+        "iceServers": [
+            {"urls": ["stun:stun.l.google.com:19302"]},
+            {
+                "urls": ["turn:your-turn-server-url:80"],
+                "username": METERED_USERNAME,
+                "credential": METERED_CREDENTIAL,
+            },
+        ]
+    }
+)
 webrtc_streamer(
     key="yolo",
-    # video_processor_factory=YOLOProcessor,  # temporarily disabled for testing
+    video_processor_factory=YOLOProcessor,  # temporarily disabled for testing
     sendback_audio=False,
     async_processing=True,
-    frontend_rtc_configuration=FRONTEND_RTC_CONFIG,
-    server_rtc_configuration=SERVER_RTC_CONFIG,
+    rtc_configuration=RTC_CONFIGURATION,
     media_stream_constraints={
         "video": {"width": {"ideal": 640}, "height": {"ideal": 480}},
         "audio": False,
