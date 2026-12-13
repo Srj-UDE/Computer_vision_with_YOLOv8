@@ -42,7 +42,8 @@ class YOLOProcessor(VideoTransformerBase):
         annotated_frame = results[0].plot()
 
         return annotated_frame
-
+username = os.getenv("METERED_USERNAME")
+credential = os.getenv("METERED_CREDENTIAL")
 RTC_CONFIGURATION = {
     "iceServers": [
         {"urls": ["stun:stun.l.google.com:19302"]},
@@ -53,8 +54,8 @@ RTC_CONFIGURATION = {
                 "turn:global.relay.metered.ca:443",
                 "turns:global.relay.metered.ca:443?transport=tcp",
             ],
-            "username": os.getenv("METERED_USERNAME"),
-            "credential": os.getenv("METERED_CREDENTIAL"),
+            "username": username,
+            "credential": credential,
         },
     ]
 }
