@@ -2,12 +2,15 @@ from ultralytics import YOLO
 import cv2
 import streamlit as st
 from streamlit_webrtc import webrtc_streamer, VideoTransformerBase 
+import os
+from dotenv import load_dotenv
 
 @st.cache_resource
 def load_model():
     model = YOLO("yolov8n.pt")
     return model
 
+load_dotenv()
 model= load_model()
 st.header("Object Classifier with YOLOv8n", divider="rainbow")
 
@@ -40,14 +43,28 @@ class YOLOProcessor(VideoTransformerBase):
 
         return annotated_frame
 
+RTC_CONFIGURATION = {
+    "iceServers": [
+        {"urls": ["stun:stun.l.google.com:19302"]},
+        {
+            "urls": [
+                "turn:global.relay.metered.ca:80",
+                "turn:global.relay.metered.ca:80?transport=tcp",
+                "turn:global.relay.metered.ca:443",
+                "turns:global.relay.metered.ca:443?transport=tcp",
+            ],
+            "username": os.getenv("METERED_USERNAME"),
+            "credential": os.getenv("METERED_CREDENTIAL"),
+        },
+    ]
+}
+
 webrtc_streamer(
     key="yolo",
     video_processor_factory=YOLOProcessor,
     sendback_audio = False,
     async_processing=True,
-    rtc_configuration={
-        "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
-    },
+    rtc_configuration=RTC_CONFIGURATION,
     media_stream_constraints={"video": True, "audio": False},
 )
 
