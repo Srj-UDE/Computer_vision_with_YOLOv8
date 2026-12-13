@@ -42,20 +42,30 @@ class YOLOProcessor(VideoTransformerBase):
         annotated_frame = results[0].plot()
 
         return annotated_frame
-username = os.getenv("METERED_USERNAME")
-credential = os.getenv("METERED_CREDENTIAL")
+METERED_USERNAME = os.getenv("METERED_USERNAME")
+METERED_CREDENTIAL = os.getenv("METERED_CREDENTIAL")
 RTC_CONFIGURATION = {
     "iceServers": [
-        {"urls": ["stun:stun.l.google.com:19302"]},
+        {"urls": ["stun:stun.relay.metered.ca:80"]},
         {
-            "urls": [
-                "turn:global.relay.metered.ca:80",
-                "turn:global.relay.metered.ca:80?transport=tcp",
-                "turn:global.relay.metered.ca:443",
-                "turns:global.relay.metered.ca:443?transport=tcp",
-            ],
-            "username": username,
-            "credential": credential,
+            "urls": ["turn:global.relay.metered.ca:80"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL,
+        },
+        {
+            "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL,
+        },
+        {
+            "urls": ["turn:global.relay.metered.ca:443"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL,
+        },
+        {
+            "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL,
         },
     ]
 }
