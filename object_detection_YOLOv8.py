@@ -5,6 +5,12 @@ from streamlit_webrtc import webrtc_streamer, VideoTransformerBase
 import os
 from dotenv import load_dotenv
 
+
+import logging
+
+logging.getLogger("aioice").setLevel(logging.DEBUG)
+logging.getLogger("aiortc").setLevel(logging.INFO)
+
 @st.cache_resource
 def load_model():
     model = YOLO("yolov8n.pt")
@@ -55,18 +61,16 @@ METERED_CREDENTIAL = get_secret("METERED_CREDENTIAL")
 
 FRONTEND_RTC_CONFIG = {
     "iceServers": [
-        {"urls": ["stun:stun.relay.metered.ca:80"]},
         {
             "urls": [
-                "turn:global.relay.metered.ca:80",
-                "turn:global.relay.metered.ca:80?transport=tcp",
-                "turn:global.relay.metered.ca:443",
+                "turn:global.relay.metered.ca:443?transport=tcp",
                 "turns:global.relay.metered.ca:443?transport=tcp",
             ],
             "username": METERED_USERNAME,
             "credential": METERED_CREDENTIAL,
         },
-    ]
+    ],
+    "iceTransportPolicy": "relay",
 }
 
 SERVER_RTC_CONFIG = {
@@ -77,12 +81,13 @@ SERVER_RTC_CONFIG = {
 
 webrtc_streamer(
     key="yolo",
-    video_processor_factory=YOLOProcessor,
+    # video_processor_factory=YOLOProcessor,  # temporarily disabled for testing
     sendback_audio=False,
     async_processing=True,
     frontend_rtc_configuration=FRONTEND_RTC_CONFIG,
     server_rtc_configuration=SERVER_RTC_CONFIG,
-    media_stream_constraints={"video": True, "audio": False},
+    media_stream_constraints={
+        "video": {"width": {"ideal": 640}, "height": {"ideal": 480}},
+        "audio": False,
+    },
 )
-
-
