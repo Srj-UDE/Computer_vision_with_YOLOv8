@@ -42,6 +42,20 @@ class YOLOProcessor(VideoTransformerBase):
         annotated_frame = results[0].plot()
 
         return annotated_frame
+
+
+def get_secret(key):
+    try:
+        return st.secrets[key]
+    except Exception:
+        return os.getenv(key)
+
+METERED_USERNAME = get_secret("METERED_USERNAME")
+METERED_CREDENTIAL = get_secret("METERED_CREDENTIAL")
+
+if not METERED_USERNAME or not METERED_CREDENTIAL:
+    st.error("TURN credentials are missing. Check .env or Streamlit Cloud Secrets.")
+    
 METERED_USERNAME = os.getenv("METERED_USERNAME")
 METERED_CREDENTIAL = os.getenv("METERED_CREDENTIAL")
 RTC_CONFIGURATION = {
