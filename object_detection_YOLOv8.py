@@ -46,50 +46,42 @@ class YOLOProcessor(VideoTransformerBase):
 
 def get_secret(key):
     try:
-        return st.secrets[key]
+        return str(st.secrets[key]).strip()
     except Exception:
-        return os.getenv(key)
+        return (os.getenv(key) or "").strip()
 
 METERED_USERNAME = get_secret("METERED_USERNAME")
 METERED_CREDENTIAL = get_secret("METERED_CREDENTIAL")
 
-if not METERED_USERNAME or not METERED_CREDENTIAL:
-    st.error("TURN credentials are missing. Check .env or Streamlit Cloud Secrets.")
-    
-METERED_USERNAME = os.getenv("METERED_USERNAME")
-METERED_CREDENTIAL = os.getenv("METERED_CREDENTIAL")
-RTC_CONFIGURATION = {
+FRONTEND_RTC_CONFIG = {
     "iceServers": [
         {"urls": ["stun:stun.relay.metered.ca:80"]},
         {
-            "urls": ["turn:global.relay.metered.ca:80"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL,
-        },
-        {
-            "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL,
-        },
-        {
-            "urls": ["turn:global.relay.metered.ca:443"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL,
-        },
-        {
-            "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
+            "urls": [
+                "turn:global.relay.metered.ca:80",
+                "turn:global.relay.metered.ca:80?transport=tcp",
+                "turn:global.relay.metered.ca:443",
+                "turns:global.relay.metered.ca:443?transport=tcp",
+            ],
             "username": METERED_USERNAME,
             "credential": METERED_CREDENTIAL,
         },
     ]
 }
 
+SERVER_RTC_CONFIG = {
+    "iceServers": [
+        {"urls": ["stun:stun.l.google.com:19302"]},
+    ]
+}
+
 webrtc_streamer(
     key="yolo",
     video_processor_factory=YOLOProcessor,
-    sendback_audio = False,
+    sendback_audio=False,
     async_processing=True,
-    rtc_configuration=RTC_CONFIGURATION,
+    frontend_rtc_configuration=FRONTEND_RTC_CONFIG,
+    server_rtc_configuration=SERVER_RTC_CONFIG,
     media_stream_constraints={"video": True, "audio": False},
 )
 
