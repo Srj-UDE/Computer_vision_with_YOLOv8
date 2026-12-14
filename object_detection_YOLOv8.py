@@ -66,23 +66,23 @@ RTC_CONFIGURATION = RTCConfiguration({
         },
         {
             "urls": ["turn:global.relay.metered.ca:80"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL
+            "username": "METERED_USERNAME",
+            "credential": "METERED_CREDENTIAL"
         },
         {
             "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL
+            "username": "METERED_USERNAME",
+            "credential": "METERED_CREDENTIAL"
         },
         {
             "urls": ["turn:global.relay.metered.ca:443"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL
+            "username": "METERED_USERNAME",
+            "credential": "METERED_CREDENTIAL"
         },
         {
             "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
-            "username": METERED_USERNAME,
-            "credential": METERED_CREDENTIAL
+            "username": "METERED_USERNAME",
+            "credential": "METERED_CREDENTIAL"
         }
     ]
 })
