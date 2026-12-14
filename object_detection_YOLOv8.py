@@ -59,18 +59,33 @@ def get_secret(key):
 METERED_USERNAME = get_secret("METERED_USERNAME")
 METERED_CREDENTIAL = get_secret("METERED_CREDENTIAL")
 
-RTC_CONFIGURATION = RTCConfiguration(
-    {
-        "iceServers": [
-            {"urls": ["stun:stun.l.google.com:19302"]},
-            {
-                "urls": ["turn:your-turn-server-url:80"],
-                "username": METERED_USERNAME,
-                "credential": METERED_CREDENTIAL,
-            },
-        ]
-    }
-)
+RTC_CONFIGURATION = RTCConfiguration({
+    "iceServers": [
+        {
+            "urls": ["stun:stun.relay.metered.ca:80"]
+        },
+        {
+            "urls": ["turn:global.relay.metered.ca:80"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL
+        },
+        {
+            "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL
+        },
+        {
+            "urls": ["turn:global.relay.metered.ca:443"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL
+        },
+        {
+            "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
+            "username": METERED_USERNAME,
+            "credential": METERED_CREDENTIAL
+        }
+    ]
+})
 webrtc_streamer(
     key="yolo",
     video_processor_factory=YOLOProcessor,  # temporarily disabled for testing
